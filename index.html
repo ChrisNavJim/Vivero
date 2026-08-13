@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Vivero</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root {
+  --bg: #f3f6ee;
+  --surface: #ffffff;
+  --edge: #dce6d2;
+  --ink: #1e3626;
+  --ink-soft: #5c7566;
+  --clay: #c1662f;
+  --clay-soft: #e8c9b3;
+  --amber: #dda23c;
+  --danger: #b0503a;
+  --fresh: #5b8c5a;
+  --fresh-bg: #e7f0e3;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image:
+    radial-gradient(circle at 8% 12%, rgba(91,140,90,0.07), transparent 40%),
+    radial-gradient(circle at 92% 85%, rgba(193,102,47,0.06), transparent 40%);
+  color: var(--ink);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+.wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 20px; }
+
+header { margin-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fresh);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.eyebrow::before { content: "●"; font-size: 8px; }
+h1 {
+  font-family: 'Fraunces', serif;
+  font-optical-sizing: auto;
+  font-weight: 900;
+  font-size: 40px;
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+.sub { color: var(--ink-soft); font-size: 14.5px; margin: 0; max-width: 46ch; line-height: 1.5; }
+
+.who-box { text-align: right; flex-shrink: 0; padding-top: 4px; }
+.who-email { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-soft); display: block; margin-bottom: 4px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.logout-link { background: none; border: none; color: var(--clay); font-size: 12px; font-weight: 600; cursor: pointer; padding: 0; }
+.logout-link:hover { text-decoration: underline; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  padding: 18px 18px 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.card:hover { box-shadow: 0 6px 20px rgba(30,54,38,0.08); transform: translateY(-1px); }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card-name { font-family: 'Fraunces', serif; font-weight: 600; font-size: 19px; line-height: 1.2; }
+.card-species { font-size: 12.5px; color: var(--ink-soft); margin-top: 2px; font-style: italic; }
+
+.menu-btn {
+  background: none; border: none; color: var(--ink-soft); cursor: pointer;
+  font-size: 18px; line-height: 1; padding: 4px 6px; border-radius: 8px;
+}
+.menu-btn:hover { background: var(--bg); }
+
+.menu-pop {
+  position: absolute; top: 40px; right: 14px; background: var(--surface);
+  border: 1px solid var(--edge); border-radius: 12px; box-shadow: 0 8px 24px rgba(30,54,38,0.15);
+  overflow: hidden; z-index: 5; display: none;
+}
+.menu-pop.open { display: block; }
+.menu-pop button {
+  display: block; width: 100%; text-align: left; padding: 10px 16px; border: none;
+  background: none; font-family: 'Inter', sans-serif; font-size: 13.5px; color: var(--ink); cursor: pointer;
+}
+.menu-pop button:hover { background: var(--bg); }
+.menu-pop button.danger { color: var(--danger); }
+
+.ring-row { display: flex; align-items: center; gap: 14px; }
+
+.ring-status { display: flex; flex-direction: column; gap: 3px; }
+.status-label { font-size: 13px; font-weight: 600; }
+.status-detail { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--ink-soft); }
+
+.water-btn {
+  border: none; border-radius: 10px; padding: 10px 14px;
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 13.5px;
+  cursor: pointer; background: var(--fresh-bg); color: var(--fresh);
+  transition: background 0.15s ease;
+}
+.water-btn:hover { background: #d9e9d3; }
+.water-btn.urgent { background: var(--clay); color: white; }
+.water-btn.urgent:hover { background: #a8541f; }
+
+.cal-btn {
+  border: 1.5px solid var(--edge); border-radius: 10px; padding: 9px 14px;
+  font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12.5px;
+  cursor: pointer; background: transparent; color: var(--ink-soft);
+}
+.cal-btn:hover { background: var(--bg); color: var(--ink); }
+.btn-row { display: flex; gap: 8px; margin-top: auto; }
+.btn-row .water-btn { margin-top: 0; flex: 1; }
+
+.fab {
+  position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: white; border: none; border-radius: 100px;
+  padding: 14px 24px; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14.5px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer;
+  box-shadow: 0 10px 30px rgba(30,54,38,0.28);
+}
+.fab:hover { background: #142a1c; }
+.fab:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.empty {
+  border: 1.5px dashed var(--edge); border-radius: 18px; padding: 48px 24px;
+  text-align: center; color: var(--ink-soft); margin-top: 24px;
+}
+.empty .stem { font-family: 'Fraunces', serif; font-size: 22px; color: var(--ink); margin-bottom: 6px; }
+
+.setup-banner {
+  border: 1.5px solid var(--clay-soft); background: #fbf1ea; border-radius: 16px;
+  padding: 20px 22px; margin-top: 24px; color: var(--ink);
+}
+.setup-banner h3 { font-family: 'Fraunces', serif; margin: 0 0 8px; font-size: 18px; }
+.setup-banner p { font-size: 13.5px; line-height: 1.6; margin: 0 0 8px; color: var(--ink-soft); }
+.setup-banner code { background: var(--surface); padding: 2px 6px; border-radius: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+
+.overlay {
+  position: fixed; inset: 0; background: rgba(30,54,38,0.35);
+  display: none; align-items: flex-end; justify-content: center; z-index: 20;
+  backdrop-filter: blur(2px);
+}
+.overlay.open { display: flex; }
+@media (min-width: 560px) { .overlay { align-items: center; } }
+
+.modal {
+  background: var(--surface); width: 100%; max-width: 420px;
+  border-radius: 22px 22px 0 0; padding: 26px 22px 22px;
+  max-height: 88vh; overflow-y: auto;
+}
+@media (min-width: 560px) { .modal { border-radius: 20px; } }
+
+.modal h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 22px; margin: 0 0 18px; }
+
+.field { margin-bottom: 14px; }
+.field label {
+  display: block; font-size: 12px; font-weight: 600; color: var(--ink-soft);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+}
+.field input {
+  width: 100%; padding: 11px 12px; border: 1.5px solid var(--edge); border-radius: 10px;
+  font-family: 'Inter', sans-serif; font-size: 14.5px; color: var(--ink); background: var(--bg);
+}
+.field input:focus { outline: 2px solid var(--fresh); outline-offset: 1px; }
+.hint { font-size: 12px; color: var(--ink-soft); margin-top: 5px; }
+
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.btn { flex: 1; padding: 12px; border-radius: 10px; border: none; font-family: 'Inter', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; }
+.btn-primary { background: var(--ink); color: white; }
+.btn-primary:hover { background: #142a1c; }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-ghost { background: var(--bg); color: var(--ink); }
+.btn-ghost:hover { background: var(--edge); }
+
+.toast {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-140%);
+  background: var(--ink); color: white; padding: 10px 18px; border-radius: 100px;
+  font-size: 13px; font-weight: 500; transition: transform 0.3s ease; z-index: 30;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.loading { text-align: center; padding: 60px 0; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; font-size: 13px; }
+
+.shared-note {
+  font-size: 12px; color: var(--ink-soft); margin-top: 14px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* Login screen */
+#loginScreen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.login-card {
+  background: var(--surface); border: 1px solid var(--edge); border-radius: 20px;
+  padding: 32px 28px; max-width: 380px; width: 100%;
+}
+.login-card .eyebrow { justify-content: center; }
+.login-card h1 { text-align: center; font-size: 32px; }
+.login-card .sub { text-align: center; max-width: none; margin: 0 auto 22px; }
+.login-error { color: var(--danger); font-size: 12.5px; margin: -4px 0 12px; display: none; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" style="display:none;">
+  <div class="login-card">
+    <div class="eyebrow">acceso privado</div>
+    <h1>El Vivero</h1>
+    <p class="sub">Inicia sesión con la cuenta que os hemos preparado.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginEmail">Email</label>
+        <input type="email" id="loginEmail" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Contraseña</label>
+        <input type="password" id="loginPassword" required autocomplete="current-password">
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%;">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">riego compartido</div>
+      <h1>El Vivero</h1>
+      <p class="sub">Cada planta lleva su propio anillo de crecimiento: se rellena con los días desde el último riego. Cuando se acerca al borde, toca regar.</p>
+    </div>
+    <div class="who-box">
+      <span class="who-email" id="whoEmail"></span>
+      <button class="logout-link" id="logoutBtn">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div id="content" class="loading">Abriendo el vivero…</div>
+
+</div>
+
+<button class="fab" id="openAdd">+ Añadir planta</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">Nueva planta</h2>
+    <form id="plantForm">
+      <div class="field">
+        <label for="fName">Nombre</label>
+        <input type="text" id="fName" placeholder="p. ej. Jade del salón" required>
+      </div>
+      <div class="field">
+        <label for="fSpecies">Especie <span style="text-transform:none;font-weight:400;">(opcional)</span></label>
+        <input type="text" id="fSpecies" placeholder="p. ej. Crassula ovata">
+      </div>
+      <div class="field">
+        <label for="fInterval">Regar cada (días)</label>
+        <input type="number" id="fInterval" min="1" max="120" value="7" required>
+      </div>
+      <div class="field">
+        <label for="fLast">Último riego</label>
+        <input type="date" id="fLast" required>
+      </div>
+      <div class="field-error" id="formError" style="display:none;color:var(--danger);font-size:12.5px;margin-bottom:10px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="saveBtn">Guardar</button>
+      </div>
+      <p class="shared-note">🌱 Esta lista la ven ambos, tú y tu pareja, en tiempo real.</p>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+// ── Config de tu proyecto Firebase ──
+const firebaseConfig = {
+  apiKey: "AIzaSyDAmt4qCZm971x9dEg1X4OlmFmPyEh0o_0",
+  authDomain: "vivero-89d5c.firebaseapp.com",
+  projectId: "vivero-89d5c",
+  storageBucket: "vivero-89d5c.firebasestorage.app",
+  messagingSenderId: "462581900128",
+  appId: "1:462581900128:web:9ad2083cabac3f6a853405"
+};
+
+const NOT_CONFIGURED = firebaseConfig.apiKey.startsWith("TU_");
+
+const loginScreen = document.getElementById('loginScreen');
+const appEl = document.getElementById('app');
+const loginForm = document.getElementById('loginForm');
+const loginError = document.getElementById('loginError');
+const loginBtn = document.getElementById('loginBtn');
+const whoEmail = document.getElementById('whoEmail');
+const logoutBtn = document.getElementById('logoutBtn');
+
+const content = document.getElementById('content');
+const overlay = document.getElementById('overlay');
+const form = document.getElementById('plantForm');
+const toast = document.getElementById('toast');
+const modalTitle = document.getElementById('modalTitle');
+const formError = document.getElementById('formError');
+const saveBtn = document.getElementById('saveBtn');
+const openAddBtn = document.getElementById('openAdd');
+
+let plants = [];
+let editingId = null;
+let openMenuId = null;
+let db, plantsCol, auth;
+let unsubscribeSnapshot = null;
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function daysBetween(a, b) {
+  const MS = 1000 * 60 * 60 * 24;
+  return Math.floor((new Date(b) - new Date(a)) / MS);
+}
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function nextDueDate(p) {
+  const last = new Date(p.lastWatered + 'T00:00:00');
+  const due = new Date(last);
+  due.setDate(due.getDate() + p.interval);
+  const today = new Date(todayStr() + 'T00:00:00');
+  return due < today ? today : due;
+}
+
+function calendarUrl(p) {
+  const due = nextDueDate(p);
+  const start = `${due.getFullYear()}${pad2(due.getMonth() + 1)}${pad2(due.getDate())}T090000`;
+  const end = `${due.getFullYear()}${pad2(due.getMonth() + 1)}${pad2(due.getDate())}T091500`;
+  const title = encodeURIComponent(`💧 Regar: ${p.name}`);
+  const details = encodeURIComponent(`Recordatorio de riego para ${p.name}${p.species ? ' (' + p.species + ')' : ''}, cada ${p.interval} días. Creado desde El Vivero.`);
+  const recur = `RRULE:FREQ=DAILY;INTERVAL=${p.interval}`;
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&recur=${encodeURIComponent(recur)}`;
+}
+
+function statusFor(p) {
+  const elapsed = daysBetween(p.lastWatered, todayStr());
+  const ratio = elapsed / p.interval;
+  const daysLeft = p.interval - elapsed;
+  let color, label, detail, urgent = false;
+  if (ratio >= 1) {
+    color = 'var(--danger)';
+    urgent = true;
+    label = 'Toca regar';
+    detail = elapsed - p.interval === 0 ? 'justo hoy' : `atrasada ${elapsed - p.interval} d`;
+  } else if (ratio >= 0.8) {
+    color = 'var(--amber)';
+    label = 'Casi toca';
+    detail = daysLeft <= 1 ? 'mañana' : `en ${daysLeft} días`;
+  } else {
+    color = 'var(--fresh)';
+    label = 'Con agua';
+    detail = `en ${daysLeft} días`;
+  }
+  return { ratio: Math.min(ratio, 1), color, label, detail, urgent, elapsed };
+}
+
+function ringSVG(ratio, color) {
+  const r = 22, c = 2 * Math.PI * r;
+  const offset = c * (1 - ratio);
+  return `
+  <svg width="56" height="56" viewBox="0 0 56 56" style="flex-shrink:0;">
+    <circle cx="28" cy="28" r="${r}" fill="none" stroke="var(--edge)" stroke-width="5"/>
+    <circle cx="28" cy="28" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}"
+      transform="rotate(-90 28 28)" style="transition: stroke-dashoffset 0.4s ease;"/>
+    <text x="28" y="33" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--ink)">${Math.round(ratio*100)}%</text>
+  </svg>`;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function renderSetupBanner() {
+  content.className = '';
+  content.innerHTML = `
+    <div class="setup-banner">
+      <h3>🔧 Falta conectar Firebase</h3>
+      <p>Pega tu configuración de Firebase en el objeto <code>firebaseConfig</code> al principio del &lt;script&gt; de este archivo. El README trae el paso a paso.</p>
+    </div>`;
+  openAddBtn.disabled = true;
+}
+
+function render() {
+  if (plants.length === 0) {
+    content.className = '';
+    content.innerHTML = `
+      <div class="empty">
+        <div class="stem">Aún no hay nada plantado aquí</div>
+        <div>Añade tu primera planta para empezar a llevar el control del riego.</div>
+      </div>`;
+    return;
+  }
+
+  const sorted = [...plants].sort((a, b) => {
+    const sa = statusFor(a).ratio, sb = statusFor(b).ratio;
+    return sb - sa;
+  });
+
+  content.className = 'grid';
+  content.innerHTML = sorted.map(p => {
+    const s = statusFor(p);
+    return `
+    <div class="card" data-id="${p.id}">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${escapeHtml(p.name)}</div>
+          ${p.species ? `<div class="card-species">${escapeHtml(p.species)}</div>` : ''}
+        </div>
+        <button class="menu-btn" data-action="menu" data-id="${p.id}">⋯</button>
+        <div class="menu-pop ${openMenuId === p.id ? 'open' : ''}" data-id="${p.id}">
+          <button data-action="edit" data-id="${p.id}">Editar</button>
+          <button data-action="delete" data-id="${p.id}" class="danger">Eliminar</button>
+        </div>
+      </div>
+      <div class="ring-row">
+        ${ringSVG(s.ratio, s.color)}
+        <div class="ring-status">
+          <div class="status-label" style="color:${s.color}">${s.label}</div>
+          <div class="status-detail">${s.detail} · cada ${p.interval}d</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="water-btn ${s.urgent ? 'urgent' : ''}" data-action="water" data-id="${p.id}">💧 Regar ahora</button>
+        <button class="cal-btn" data-action="calendar" data-id="${p.id}" title="Añadir recordatorio recurrente al calendario del móvil">📅</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Firebase init ──
+let app;
+if (!NOT_CONFIGURED) {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  plantsCol = collection(db, "plants");
+} else {
+  loginScreen.style.display = 'flex';
+  renderSetupBannerOnLogin();
+}
+
+function renderSetupBannerOnLogin() {
+  loginScreen.innerHTML = `<div class="login-card"><div class="setup-banner"><h3>🔧 Falta conectar Firebase</h3><p>Pega tu configuración de Firebase en el objeto <code>firebaseConfig</code> al principio del &lt;script&gt; de este archivo.</p></div></div>`;
+}
+
+function startListening() {
+  if (unsubscribeSnapshot) return;
+  unsubscribeSnapshot = onSnapshot(plantsCol, (snapshot) => {
+    plants = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, (err) => {
+    console.error('Error de Firestore:', err);
+    content.className = '';
+    content.innerHTML = `<div class="setup-banner"><h3>⚠️ No se pudo conectar</h3><p>${escapeHtml(err.message)}</p><p>Revisa las reglas de seguridad de Firestore.</p></div>`;
+  });
+}
+
+function stopListening() {
+  if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
+  plants = [];
+}
+
+if (auth) {
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      loginScreen.style.display = 'none';
+      appEl.style.display = 'block';
+      whoEmail.textContent = user.email || '';
+      startListening();
+    } else {
+      appEl.style.display = 'none';
+      loginScreen.style.display = 'flex';
+      stopListening();
+    }
+  });
+}
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginError.style.display = 'none';
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  loginBtn.disabled = true;
+  loginBtn.textContent = 'Entrando…';
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (err) {
+    console.error(err);
+    loginError.textContent = 'Email o contraseña incorrectos.';
+    loginError.style.display = 'block';
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = 'Entrar';
+  }
+});
+
+logoutBtn.addEventListener('click', () => signOut(auth));
+
+content.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) {
+    if (openMenuId) { openMenuId = null; render(); }
+    return;
+  }
+  const id = btn.dataset.id;
+  const action = btn.dataset.action;
+
+  if (action === 'menu') {
+    e.stopPropagation();
+    openMenuId = openMenuId === id ? null : id;
+    render();
+    return;
+  }
+  if (action === 'water') {
+    try {
+      await updateDoc(doc(db, "plants", id), { lastWatered: todayStr() });
+      const p = plants.find(x => x.id === id);
+      showToast(`💧 ${p ? p.name : 'Planta'} regada hoy`);
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo guardar el riego.');
+    }
+    return;
+  }
+  if (action === 'calendar') {
+    const p = plants.find(x => x.id === id);
+    window.open(calendarUrl(p), '_blank');
+    return;
+  }
+  if (action === 'edit') {
+    openMenuId = null;
+    openModal(id);
+    return;
+  }
+  if (action === 'delete') {
+    openMenuId = null;
+    try {
+      await deleteDoc(doc(db, "plants", id));
+      showToast('Planta eliminada');
+    } catch (err) {
+      console.error(err);
+      showToast('No se pudo eliminar.');
+    }
+    return;
+  }
+});
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.card') && openMenuId) {
+    openMenuId = null;
+    render();
+  }
+});
+
+function openModal(id) {
+  editingId = id || null;
+  formError.style.display = 'none';
+  if (id) {
+    const p = plants.find(x => x.id === id);
+    modalTitle.textContent = 'Editar planta';
+    document.getElementById('fName').value = p.name;
+    document.getElementById('fSpecies').value = p.species || '';
+    document.getElementById('fInterval').value = p.interval;
+    document.getElementById('fLast').value = p.lastWatered;
+  } else {
+    modalTitle.textContent = 'Nueva planta';
+    form.reset();
+    document.getElementById('fInterval').value = 7;
+    document.getElementById('fLast').value = todayStr();
+  }
+  overlay.classList.add('open');
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  editingId = null;
+}
+
+openAddBtn.addEventListener('click', () => openModal(null));
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
+
+async function handleSave() {
+  formError.style.display = 'none';
+
+  const name = document.getElementById('fName').value.trim();
+  const species = document.getElementById('fSpecies').value.trim();
+  const intervalRaw = document.getElementById('fInterval').value;
+  const interval = parseInt(intervalRaw, 10);
+  const lastWatered = document.getElementById('fLast').value;
+
+  const missing = [];
+  if (!name) missing.push('el nombre');
+  if (!intervalRaw || isNaN(interval) || interval < 1) missing.push('un intervalo de riego válido');
+  if (!lastWatered) missing.push('la fecha del último riego');
+
+  if (missing.length) {
+    formError.textContent = 'Falta: ' + missing.join(', ') + '.';
+    formError.style.display = 'block';
+    return;
+  }
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'Guardando…';
+
+  try {
+    if (editingId) {
+      await updateDoc(doc(db, "plants", editingId), { name, species, interval, lastWatered });
+    } else {
+      await addDoc(plantsCol, { name, species, interval, lastWatered });
+    }
+    closeModal();
+    showToast(editingId ? 'Cambios guardados' : `${name} añadida al vivero`);
+  } catch (err) {
+    console.error('Error al guardar la planta:', err);
+    formError.textContent = 'No se pudo guardar. Revisa la conexión con Firestore.';
+    formError.style.display = 'block';
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Guardar';
+  }
+}
+
+saveBtn.addEventListener('click', handleSave);
+form.addEventListener('submit', (e) => { e.preventDefault(); handleSave(); });
+form.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); handleSave(); }
+});
+</script>
+</body>
+</html>
